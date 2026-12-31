@@ -1,0 +1,58 @@
+server:
+  port: ${CARD_SERVICE_PORT:8083}
+
+spring:
+  application:
+    name: card-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:novabank}?currentSchema=card
+    username: ${CARD_DB_USER:card_user}
+    password: ${CARD_DB_PASSWORD:change_me_card_db_pw}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: card
+    open-in-view: false
+  flyway:
+    enabled: true
+    schemas: card
+    default-schema: card
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: card-service-decision-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+app:
+  security:
+    encryption-key: ${APP_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    hmac-key: ${APP_HMAC_KEY:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=}
+    internal-api-key: ${INTERNAL_API_KEY:change_me_internal_service_key}
+    bcrypt-strength: ${BCRYPT_STRENGTH:10}
+    jwks-uri: ${JWKS_URI:http://localhost:8084/.well-known/jwks.json}
+    jwt-enabled: ${JWT_ENABLED:true}
+  pin:
+    max-failed-attempts: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

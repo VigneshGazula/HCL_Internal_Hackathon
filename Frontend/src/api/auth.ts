@@ -82,6 +82,32 @@ export interface HealthResponse {
   status: string
 }
 
+export type BackendCardType = 'PLATINUM' | 'GOLD' | 'VISA'
+export type BackendCardStatus = 'PENDING_ACTIVATION' | 'ACTIVE'
+
+export interface BackendCardResponse {
+  id: string
+  applicationId: string
+  cardType: BackendCardType
+  maskedCardNumber: string
+  lastFour: string
+  creditLimit: number
+  currency: string
+  status: BackendCardStatus
+  issuedAt: string
+  activatedAt: string | null
+  pinLocked: boolean
+}
+
+export interface CardProductResponse {
+  id: string
+  cardType: BackendCardType
+  displayName: string
+  requiredScore: number
+  creditLimit: number
+  currency: string
+}
+
 /* Token storage: access token in memory; refresh token in sessionStorage */
 let accessToken: string | null = null
 let refreshToken: string | null = readStoredRefreshToken()
@@ -303,6 +329,26 @@ export const authApi = {
   me: () => request<UserResponse>(`${AUTH}/me`, { method: 'GET', auth: true }),
 
   health: () => request<HealthResponse>('/api/v1/health', { method: 'GET' }),
+}
+
+export const cardsApi = {
+  getMyCards: () =>
+    request<BackendCardResponse[]>('/api/v1/cards', {
+      method: 'GET',
+      auth: true,
+    }),
+
+  getMyCardById: (id: string) =>
+    request<BackendCardResponse>(`/api/v1/cards/${id}`, {
+      method: 'GET',
+      auth: true,
+    }),
+
+  getCardProducts: () =>
+    request<CardProductResponse[]>('/api/v1/card-products', {
+      method: 'GET',
+      auth: true,
+    }),
 }
 
 export function maskSensitiveValue(value: string, visibleEnd = 4): string {

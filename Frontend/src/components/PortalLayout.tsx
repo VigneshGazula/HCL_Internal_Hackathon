@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
+  CreditCard,
   FilePlus2,
   History,
   KeyRound,
@@ -16,6 +17,7 @@ import { useToast } from './ToastContext.tsx'
 
 const PORTAL_NAV = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard },
+  { label: 'Cards', to: '/cards', icon: CreditCard },
   { label: 'Apply', to: '/apply', icon: FilePlus2 },
   { label: 'PIN setup', to: '/activate-pin', icon: KeyRound },
   { label: 'Audit log', to: '/audit-log', icon: History },

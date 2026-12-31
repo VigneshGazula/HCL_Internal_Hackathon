@@ -6,6 +6,7 @@ import { BankingProvider } from './context/BankingContext.tsx'
 import { ActivatePinPage } from './pages/ActivatePinPage.tsx'
 import { ApplyCardPage } from './pages/ApplyCardPage.tsx'
 import { AuditLogPage } from './pages/AuditLogPage.tsx'
+import { CardsPage } from './pages/CardsPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { LandingPage } from './pages/LandingPage.tsx'
@@ -29,6 +30,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <DashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cards"
+                element={
+                  <ProtectedRoute>
+                    <CardsPage />
                   </ProtectedRoute>
                 }
               />
