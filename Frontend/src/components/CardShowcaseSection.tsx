@@ -166,7 +166,31 @@ export function CardShowcaseSection() {
               </button>
             </div>
 
-            <ul className="mt-4 divide-y divide-white/10">
+            {/* Eligibility conditions from problem statement (salary & existing cards) */}
+            <div className="mt-4 rounded-xl border border-white/15 bg-[#0B1422]/90 p-3.5">
+              <p className="text-[10px] font-bold tracking-[0.14em] text-[#FF9B5C] uppercase">
+                Eligibility Conditions (Flow 2 Rules)
+              </p>
+              <dl className="mt-2.5 grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                  <dt className="text-[10.5px] text-white/50">Annual Salary</dt>
+                  <dd className="tabular-nums mt-0.5 font-bold text-white">
+                    {selectedCard.salaryCondition}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                  <dt className="text-[10.5px] text-white/50">Existing Cards</dt>
+                  <dd className="mt-0.5 font-bold text-white">
+                    {selectedCard.existingCardsCondition}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-white/55">
+                {selectedCard.conditionNote}
+              </p>
+            </div>
+
+            <ul className="mt-3 divide-y divide-white/10">
               {selectedCard.highlights.map((item) => (
                 <li
                   key={item}

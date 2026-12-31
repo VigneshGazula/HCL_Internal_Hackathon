@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent } from 'react'
 import { Wifi } from 'lucide-react'
+import { ZenithMark } from './BrandLogo.tsx'
 
 export type CreditCardVisualVariant = 'hero' | 'platinum' | 'gold' | 'visa'
 
@@ -8,98 +9,131 @@ interface CreditCardVisualProps {
   maskedNumber?: string
   cardholderLabel?: string
   tierLabel?: string
+  expiryLabel?: string
   compact?: boolean
   interactive?: boolean
   flipped?: boolean
   className?: string
 }
 
-/* High-contrast physical metal / pearl card finishes designed to POP off #0F1B2D */
-const VARIANT_STYLES: Record<
-  CreditCardVisualVariant,
-  {
-    surface: string
-    backSurface: string
-    accentBar: string
-    border: string
-    textPrimary: string
-    textMuted: string
-    embossClass: string
-    logoTileBg: string
-    logoPeak: string
-    chipColor: string
-    glowColor: string
-    stripeColor: string
-    dropShadow: string
-  }
-> = {
-  hero: {
-    surface: 'bg-gradient-to-br from-[#2B4263] via-[#172842] to-[#0B1422]',
-    backSurface: 'bg-gradient-to-br from-[#1C2F4D] via-[#0F1B2D] to-[#08101C]',
-    accentBar: 'bg-gradient-to-r from-[#FF7D2E] via-[#E8631A] to-[#FF9B5C]',
-    border: 'border-white/45',
-    textPrimary: 'text-white',
-    textMuted: 'text-white/80',
-    embossClass: 'bz-embossed',
-    logoTileBg: 'rgba(255,255,255,0.16)',
-    logoPeak: '#FFFFFF',
-    chipColor: 'from-[#FDE68A] via-[#D9A73E] to-[#916714]',
-    glowColor: '#E8631A',
-    stripeColor: 'rgba(255, 138, 66, 0.34)',
-    dropShadow:
-      '0 30px 60px -14px rgba(0,0,0,0.8), 0 0 42px -12px rgba(232,99,26,0.45), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.5)',
-  },
+interface CardStyleConfig {
+  surface: string
+  backSurface: string
+  accentBar: string
+  border: string
+  textPrimary: string
+  textMuted: string
+  embossClass: string
+  dividerColor: string
+  logoColor: string
+  logoAccent: string
+  logoHighlight: string
+  chipColor: string
+  chipBorder: string
+  chipLine: string
+  badgeBg: string
+  badgeText: string
+  guillocheColor: string
+  waveColor: string
+  waveOpacity: string
+  sheenGradient: string
+  dropShadow: string
+}
+
+/*
+ * Bespoke high-contrast metallic finishes tuned to pop off #0F1B2D.
+ * Hero and Visa intentionally share the flagship Bank Zenith cobalt-navy identity.
+ */
+const HERO_VISA_STYLE: CardStyleConfig = {
+  surface: 'bg-gradient-to-br from-[#2B4263] via-[#16263F] to-[#09111D]',
+  backSurface: 'bg-gradient-to-br from-[#1C2F4D] via-[#0F1B2D] to-[#070E18]',
+  accentBar: 'bg-gradient-to-r from-[#FF7D2E] via-[#E8631A] to-[#FF9B5C]',
+  border: 'border-white/35',
+  textPrimary: 'text-white',
+  textMuted: 'text-white/75',
+  embossClass: 'bz-embossed',
+  dividerColor: 'rgba(255,255,255,0.34)',
+  logoColor: '#FFFFFF',
+  logoAccent: '#E8631A',
+  logoHighlight: '#FF9B5C',
+  chipColor: 'from-[#FDE68A] via-[#D9A73E] to-[#8F6514]',
+  chipBorder: 'border-[#5C3F08]/55',
+  chipLine: 'bg-[#4E3507]/35',
+  badgeBg: 'border-white/20 bg-white/10',
+  badgeText: 'text-white/85',
+  guillocheColor: 'rgba(255, 138, 66, 0.28)',
+  waveColor: '#E8631A',
+  waveOpacity: '0.16',
+  sheenGradient:
+    'linear-gradient(125deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 26%, transparent 48%, rgba(232,99,26,0.10) 78%, transparent 100%)',
+  dropShadow:
+    '0 30px 60px -14px rgba(0,0,0,0.82), 0 0 42px -12px rgba(232,99,26,0.42), inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.55)',
+}
+
+const VARIANT_STYLES: Record<CreditCardVisualVariant, CardStyleConfig> = {
+  hero: HERO_VISA_STYLE,
+  visa: HERO_VISA_STYLE,
+
+  /* Card 1 — Luminous Brushed Platinum with razor-sharp obsidian navy emblem */
   platinum: {
-    /* Luminous brushed silver-platinum pops dramatically against dark navy */
-    surface: 'bg-gradient-to-br from-[#F4F6F9] via-[#C6CDD8] to-[#7D899B]',
-    backSurface: 'bg-gradient-to-br from-[#DCE1E8] via-[#A9B3C2] to-[#687487]',
-    accentBar: 'bg-gradient-to-r from-[#0F1B2D] via-[#273B59] to-[#0F1B2D]',
-    border: 'border-white/85',
+    surface: 'bg-gradient-to-br from-[#F7F9FC] via-[#D3DAE4] to-[#8E9AAE]',
+    backSurface: 'bg-gradient-to-br from-[#E2E7EF] via-[#B4BECB] to-[#748195]',
+    accentBar: 'bg-gradient-to-r from-[#0F1B2D] via-[#E8631A] to-[#0F1B2D]',
+    border: 'border-white/90',
     textPrimary: 'text-[#0F1B2D]',
-    textMuted: 'text-[#283850]',
+    textMuted: 'text-[#31415A]',
     embossClass: '',
-    logoTileBg: '#0F1B2D',
-    logoPeak: '#FFFFFF',
-    chipColor: 'from-[#FFFFFF] via-[#C5CCD6] to-[#7E8999]',
-    glowColor: '#0F1B2D',
-    stripeColor: 'rgba(15, 27, 45, 0.16)',
+    dividerColor: 'rgba(15,27,45,0.34)',
+    logoColor: '#0F1B2D',
+    logoAccent: '#D9530E',
+    logoHighlight: '#F07124',
+    chipColor: 'from-[#FFFFFF] via-[#D0D7E2] to-[#8592A6]',
+    chipBorder: 'border-[#0F1B2D]/35',
+    chipLine: 'bg-[#0F1B2D]/28',
+    badgeBg: 'border-[#0F1B2D]/20 bg-[#0F1B2D]/[0.08]',
+    badgeText: 'text-[#0F1B2D]',
+    guillocheColor: 'rgba(15, 27, 45, 0.16)',
+    waveColor: '#0F1B2D',
+    waveOpacity: '0.09',
+    sheenGradient:
+      'linear-gradient(125deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.16) 28%, transparent 50%, rgba(15,27,45,0.08) 76%, rgba(255,255,255,0.22) 100%)',
     dropShadow:
-      '0 28px 54px -16px rgba(0,0,0,0.72), 0 0 30px -12px rgba(255,255,255,0.28), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(15,27,45,0.28)',
+      '0 28px 56px -16px rgba(0,0,0,0.72), 0 0 34px -14px rgba(255,255,255,0.34), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(15,27,45,0.32)',
   },
+
+  /* Card 2 — Burnished Champagne Gold with deep navy-espresso mark & burnt-orange swoosh */
   gold: {
-    /* Rich burnished champagne gold with dark crisp lettering */
-    surface: 'bg-gradient-to-br from-[#FCE8AC] via-[#D8A540] to-[#8C6115]',
-    backSurface: 'bg-gradient-to-br from-[#E6C26A] via-[#BA892A] to-[#734E10]',
-    accentBar: 'bg-gradient-to-r from-[#1E1404] via-[#4A320C] to-[#1E1404]',
-    border: 'border-[#FFF0C2]/80',
-    textPrimary: 'text-[#1E1404]',
-    textMuted: 'text-[#3D2908]',
+    surface: 'bg-gradient-to-br from-[#FBF0CC] via-[#E0B150] to-[#9E6E19]',
+    backSurface: 'bg-gradient-to-br from-[#ECCB7A] via-[#C3902E] to-[#7D5512]',
+    accentBar: 'bg-gradient-to-r from-[#0F1B2D] via-[#B8430A] to-[#0F1B2D]',
+    border: 'border-[#FFF4D1]/90',
+    textPrimary: 'text-[#141A24]',
+    textMuted: 'text-[#3A2D12]',
     embossClass: '',
-    logoTileBg: '#1E1404',
-    logoPeak: '#FCE8AC',
-    chipColor: 'from-[#FFF7D6] via-[#E1B24C] to-[#8F6514]',
-    glowColor: '#1E1404',
-    stripeColor: 'rgba(30, 20, 4, 0.16)',
+    dividerColor: 'rgba(15,27,45,0.36)',
+    logoColor: '#0F1B2D',
+    logoAccent: '#B53B06',
+    logoHighlight: '#D9530E',
+    chipColor: 'from-[#FFF9E3] via-[#E5BA5A] to-[#966A15]',
+    chipBorder: 'border-[#4D3408]/45',
+    chipLine: 'bg-[#3F2A06]/30',
+    badgeBg: 'border-[#141A24]/22 bg-[#141A24]/[0.09]',
+    badgeText: 'text-[#141A24]',
+    guillocheColor: 'rgba(15, 27, 45, 0.16)',
+    waveColor: '#3B2806',
+    waveOpacity: '0.10',
+    sheenGradient:
+      'linear-gradient(125deg, rgba(255,251,235,0.62) 0%, rgba(255,244,204,0.16) 28%, transparent 50%, rgba(59,40,6,0.12) 78%, rgba(255,242,190,0.2) 100%)',
     dropShadow:
-      '0 28px 54px -16px rgba(0,0,0,0.75), 0 0 32px -12px rgba(232,181,72,0.34), inset 0 1px 0 rgba(255,248,220,0.9), inset 0 -1px 0 rgba(30,20,4,0.35)',
+      '0 28px 56px -16px rgba(0,0,0,0.75), 0 0 36px -14px rgba(232,181,72,0.38), inset 0 1px 0 rgba(255,250,228,0.95), inset 0 -1px 0 rgba(30,20,4,0.36)',
   },
-  visa: {
-    /* Crisp alabaster pearl-white card with bold navy & orange accent */
-    surface: 'bg-gradient-to-br from-[#FFFFFF] via-[#F2F3F0] to-[#D6DBE3]',
-    backSurface: 'bg-gradient-to-br from-[#F2F3F0] via-[#E2E5EB] to-[#C8CED8]',
-    accentBar: 'bg-gradient-to-r from-[#E8631A] via-[#FF7D2E] to-[#E8631A]',
-    border: 'border-white',
-    textPrimary: 'text-[#0F1B2D]',
-    textMuted: 'text-[#42526B]',
-    embossClass: '',
-    logoTileBg: '#0F1B2D',
-    logoPeak: '#FFFFFF',
-    chipColor: 'from-[#FDE68A] via-[#D9A73E] to-[#916714]',
-    glowColor: '#E8631A',
-    stripeColor: 'rgba(232, 99, 26, 0.22)',
-    dropShadow:
-      '0 28px 54px -16px rgba(0,0,0,0.72), 0 0 30px -14px rgba(255,255,255,0.24), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(15,27,45,0.18)',
-  },
+}
+
+const CARD_BADGE_LABELS: Record<CreditCardVisualVariant, string> = {
+  hero: 'INFINITE',
+  platinum: 'METAL',
+  gold: 'SIGNATURE',
+  visa: 'CLASSIC',
 }
 
 export function CreditCardVisual({
@@ -107,6 +141,7 @@ export function CreditCardVisual({
   maskedNumber = '4532  ••••  ••••  4829',
   cardholderLabel = 'ZENITH MEMBER',
   tierLabel,
+  expiryLabel = '09/29',
   compact = false,
   interactive = false,
   flipped = false,
@@ -185,39 +220,58 @@ export function CreditCardVisual({
         {/* FRONT FACE */}
         <div
           style={{ boxShadow: styles.dropShadow }}
-          className={`bz-flip-face bz-brushed-metal relative aspect-[1.586/1] w-full overflow-hidden rounded-2xl border ${styles.surface} ${styles.border} ${
-            compact ? 'p-4 sm:p-5' : 'p-6 sm:p-7'
+          className={`bz-flip-face bz-brushed-metal relative aspect-[1.586/1] w-full overflow-hidden rounded-[18px] border ${styles.surface} ${styles.border} ${
+            compact ? 'p-4 sm:p-[18px]' : 'p-5 sm:p-6'
           }`}
         >
+          {/* Ambient diagonal specular metallic band */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: styles.sheenGradient }}
+            aria-hidden="true"
+          />
+
+          {/* Interactive pointer glare */}
           {interactive && (
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
                 opacity: tilt.active ? 1 : 0,
-                background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 28%, transparent 58%)`,
+                background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.08) 28%, transparent 58%)`,
                 mixBlendMode: 'overlay',
               }}
               aria-hidden="true"
             />
           )}
 
+          {/* Precision guilloché security waves */}
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 400 252"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <circle cx="352" cy="34" r="132" fill="none" stroke={styles.stripeColor} strokeWidth="1.5" />
-            <circle cx="352" cy="34" r="172" fill="none" stroke={styles.stripeColor} strokeWidth="1" />
+            <circle cx="362" cy="40" r="106" fill="none" stroke={styles.guillocheColor} strokeWidth="1" />
+            <circle cx="362" cy="40" r="138" fill="none" stroke={styles.guillocheColor} strokeWidth="1.2" />
+            <circle cx="362" cy="40" r="170" fill="none" stroke={styles.guillocheColor} strokeWidth="0.9" />
+            <circle cx="362" cy="40" r="202" fill="none" stroke={styles.guillocheColor} strokeWidth="0.6" strokeDasharray="3 5" />
             <path
-              d="M-20 220 Q 170 128 420 218 L 420 265 L -20 265 Z"
-              fill={styles.glowColor}
-              fillOpacity={variant === 'hero' ? '0.18' : '0.09'}
+              d="M-20 218 Q 168 122 420 214 L 420 266 L -20 266 Z"
+              fill={styles.waveColor}
+              fillOpacity={styles.waveOpacity}
+            />
+            <path
+              d="M-20 226 Q 168 134 420 222"
+              fill="none"
+              stroke={styles.guillocheColor}
+              strokeWidth="0.9"
             />
           </svg>
 
-          <div className={`absolute top-0 left-0 h-1 w-full ${styles.accentBar}`} aria-hidden="true" />
+          {/* Thin machined top accent edge */}
+          <div className={`absolute top-0 left-0 h-[3px] w-full ${styles.accentBar}`} aria-hidden="true" />
 
+          {/* Card foreground content with subtle parallax shift */}
           <div
             className="relative flex h-full flex-col justify-between"
             style={{
@@ -227,31 +281,31 @@ export function CreditCardVisual({
               transition: tilt.active ? 'transform 110ms ease-out' : 'transform 460ms ease',
             }}
           >
-            <div className="flex items-start justify-between gap-3">
+            {/* Header row: Crisp Bank Zenith mark + divider + wordmark | Tier pill & contactless */}
+            <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <svg
-                  width={compact ? 23 : 27}
-                  height={compact ? 23 : 27}
-                  viewBox="0 0 40 40"
-                  fill="none"
+                <ZenithMark
+                  color={styles.logoColor}
+                  accentColor={styles.logoAccent}
+                  accentHighlight={styles.logoHighlight}
+                  height={compact ? 25 : 30}
+                />
+                <span
+                  className="h-5 w-px shrink-0"
+                  style={{ backgroundColor: styles.dividerColor }}
                   aria-hidden="true"
-                >
-                  <rect width="40" height="40" rx="8" fill={styles.logoTileBg} />
-                  <path d="M8.5 27L20 11.5L31.5 27H26.4L20 18L13.6 27H8.5Z" fill={styles.logoPeak} />
-                  <path d="M20 7.2L22.9 11.2H17.1L20 7.2Z" fill="#E8631A" />
-                  <rect x="8.5" y="30" width="23" height="2.4" rx="1.2" fill="#E8631A" />
-                </svg>
-                <div className="font-wordmark flex items-baseline gap-1">
+                />
+                <div className="font-wordmark flex flex-col leading-none">
                   <span
-                    className={`font-semibold tracking-[0.2em] uppercase ${styles.textMuted} ${
-                      compact ? 'text-[7.5px]' : 'text-[8.5px]'
+                    className={`font-bold tracking-[0.26em] uppercase ${styles.textMuted} ${
+                      compact ? 'text-[6.5px]' : 'text-[7.5px]'
                     }`}
                   >
                     BANK
                   </span>
                   <span
-                    className={`${styles.embossClass} font-extrabold tracking-[0.05em] uppercase ${styles.textPrimary} ${
-                      compact ? 'text-[11.5px]' : 'text-[13.5px]'
+                    className={`${styles.embossClass} mt-0.5 font-extrabold tracking-[0.05em] uppercase ${styles.textPrimary} ${
+                      compact ? 'text-[11px]' : 'text-[13px]'
                     }`}
                   >
                     ZENITH
@@ -259,56 +313,85 @@ export function CreditCardVisual({
                 </div>
               </div>
 
-              <Wifi
-                className={`${styles.textMuted} rotate-90 ${compact ? 'h-4 w-4' : 'h-5 w-5'}`}
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-wordmark text-[7.5px] font-bold tracking-[0.14em] uppercase ${styles.badgeBg} ${styles.badgeText}`}
+                >
+                  {CARD_BADGE_LABELS[variant]}
+                </span>
+                <Wifi
+                  className={`${styles.textMuted} rotate-90 ${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`}
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
-            <div className="my-auto pt-1.5">
+            {/* Middle row: Sculpted EMV chip + masked embossed card number */}
+            <div className="my-auto pt-1">
               <div
                 className={`relative ${
-                  compact ? 'h-6 w-9 rounded-[4px]' : 'h-8 w-11 rounded-[5px]'
-                } border border-black/30 bg-gradient-to-br ${styles.chipColor} shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_2px_4px_rgba(0,0,0,0.35)]`}
+                  compact ? 'h-[25px] w-[36px] rounded-[5px]' : 'h-[31px] w-[44px] rounded-[6px]'
+                } border ${styles.chipBorder} bg-gradient-to-br ${styles.chipColor} shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_5px_rgba(0,0,0,0.28)]`}
                 aria-hidden="true"
               >
-                <span className="absolute top-1/3 left-0 h-px w-full bg-black/30" />
-                <span className="absolute top-2/3 left-0 h-px w-full bg-black/30" />
-                <span className="absolute top-0 left-1/3 h-full w-px bg-black/30" />
-                <span className="absolute top-0 left-2/3 h-full w-px bg-black/30" />
-                <span className="absolute inset-x-[34%] inset-y-[34%] rounded-[2px] border border-black/25" />
+                <span className={`absolute top-[33%] left-0 h-px w-full ${styles.chipLine}`} />
+                <span className={`absolute top-[66%] left-0 h-px w-full ${styles.chipLine}`} />
+                <span className={`absolute top-0 left-[32%] h-full w-px ${styles.chipLine}`} />
+                <span className={`absolute top-0 left-[68%] h-full w-px ${styles.chipLine}`} />
+                <span className={`absolute inset-x-[33%] inset-y-[30%] rounded-[2px] border ${styles.chipBorder}`} />
               </div>
 
               <p
-                className={`${styles.embossClass} tabular-nums font-bold tracking-[0.16em] ${styles.textPrimary} ${
-                  compact ? 'mt-2.5 text-[12.5px] sm:text-[13.5px]' : 'mt-3.5 text-[16px] sm:text-[19px]'
+                className={`${styles.embossClass} tabular-nums font-bold tracking-[0.14em] ${styles.textPrimary} ${
+                  compact ? 'mt-2.5 text-[12.5px] sm:text-[13.5px]' : 'mt-3 text-[16px] sm:text-[18.5px]'
                 }`}
               >
                 {maskedNumber}
               </p>
             </div>
 
+            {/* Footer row: Cardholder + Valid Thru + Tier mark */}
             <div className="flex items-end justify-between gap-2">
-              <div>
-                <p
-                  className={`font-semibold tracking-[0.12em] uppercase ${styles.textMuted} ${
-                    compact ? 'text-[7.5px]' : 'text-[8.5px]'
-                  }`}
-                >
-                  Card Holder
-                </p>
-                <p
-                  className={`${styles.embossClass} mt-0.5 font-bold tracking-[0.07em] ${styles.textPrimary} ${
-                    compact ? 'text-[10px]' : 'text-[11.5px] sm:text-[12.5px]'
-                  }`}
-                >
-                  {cardholderLabel}
-                </p>
+              <div className="flex items-end gap-4 sm:gap-5">
+                <div>
+                  <p
+                    className={`font-semibold tracking-[0.12em] uppercase ${styles.textMuted} ${
+                      compact ? 'text-[6.5px]' : 'text-[7.5px]'
+                    }`}
+                  >
+                    Card Holder
+                  </p>
+                  <p
+                    className={`${styles.embossClass} mt-0.5 font-bold tracking-[0.07em] ${styles.textPrimary} ${
+                      compact ? 'text-[9.5px]' : 'text-[11px] sm:text-[12px]'
+                    }`}
+                  >
+                    {cardholderLabel}
+                  </p>
+                </div>
+
+                <div>
+                  <p
+                    className={`font-semibold tracking-[0.12em] uppercase ${styles.textMuted} ${
+                      compact ? 'text-[6.5px]' : 'text-[7.5px]'
+                    }`}
+                  >
+                    Valid Thru
+                  </p>
+                  <p
+                    className={`${styles.embossClass} tabular-nums mt-0.5 font-bold tracking-[0.08em] ${styles.textPrimary} ${
+                      compact ? 'text-[9.5px]' : 'text-[11px] sm:text-[12px]'
+                    }`}
+                  >
+                    {expiryLabel}
+                  </p>
+                </div>
               </div>
+
               <p
                 className={`font-wordmark ${styles.embossClass} font-extrabold tracking-[0.1em] uppercase ${styles.textPrimary} ${
-                  compact ? 'text-[11.5px]' : 'text-[14px] sm:text-[15.5px]'
+                  compact ? 'text-[11px]' : 'text-[13.5px] sm:text-[15px]'
                 }`}
               >
                 {resolvedTier}
@@ -320,24 +403,44 @@ export function CreditCardVisual({
         {/* BACK FACE */}
         <div
           style={{ boxShadow: styles.dropShadow }}
-          className={`bz-flip-face bz-flip-back bz-brushed-metal flex aspect-[1.586/1] w-full flex-col overflow-hidden rounded-2xl border ${styles.backSurface} ${styles.border}`}
+          className={`bz-flip-face bz-flip-back bz-brushed-metal flex aspect-[1.586/1] w-full flex-col overflow-hidden rounded-[18px] border ${styles.backSurface} ${styles.border}`}
           aria-hidden={!flipped}
         >
-          <div className="mt-5 h-9 w-full bg-[#080C14]" />
-          <div className="mt-5 flex items-center gap-3 px-5">
-            <div className="h-7 flex-1 rounded-sm bg-white/90" />
-            <div className="rounded-sm bg-white px-2.5 py-1 text-center font-mono text-xs font-bold tracking-[0.15em] text-[#0F1B2D]">
+          <div className={`h-[3px] w-full shrink-0 ${styles.accentBar}`} aria-hidden="true" />
+          {/* Magnetic stripe */}
+          <div className="mt-4 h-9 w-full bg-gradient-to-b from-[#171C24] via-[#090C11] to-[#11161F]" />
+
+          {/* Signature strip + CVV */}
+          <div className="mt-4 flex items-center gap-3 px-5">
+            <div
+              className="h-7 flex-1 rounded-[3px] border border-black/15"
+              style={{
+                background:
+                  'repeating-linear-gradient(-45deg, #F8FAFC, #F8FAFC 6px, #E7ECF2 6px, #E7ECF2 12px)',
+              }}
+            />
+            <div className="rounded-[3px] border border-black/15 bg-white px-2.5 py-1 text-center font-mono text-xs font-bold tracking-[0.15em] text-[#0F1B2D]">
               •••
             </div>
           </div>
-          <div className={`mt-auto px-5 pb-4 text-[9px] leading-relaxed ${styles.textMuted}`}>
-            <p className={`font-wordmark font-bold tracking-[0.08em] uppercase ${styles.textPrimary}`}>
-              Bank Zenith Demo Card · {resolvedTier}
-            </p>
-            <p className="mt-0.5">
-              Fictional demonstration asset. Activate online via first-time PIN
-              setup using your issued card number and identity document ID.
-            </p>
+
+          <div className={`mt-auto flex items-end justify-between gap-3 px-5 pb-4 text-[9px] leading-relaxed ${styles.textMuted}`}>
+            <div>
+              <p className={`font-wordmark font-bold tracking-[0.08em] uppercase ${styles.textPrimary}`}>
+                Bank Zenith Demo Card · {resolvedTier}
+              </p>
+              <p className="mt-0.5 max-w-[240px]">
+                Activate online via first-time PIN setup using your issued card
+                number and identity document ID.
+              </p>
+            </div>
+            <ZenithMark
+              color={styles.logoColor}
+              accentColor={styles.logoAccent}
+              accentHighlight={styles.logoHighlight}
+              height={24}
+              className="opacity-85"
+            />
           </div>
         </div>
       </div>
