@@ -1,0 +1,73 @@
+server:
+  port: ${AUTH_SERVICE_PORT:8084}
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:novabank}?currentSchema=auth
+    username: ${AUTH_DB_USER:auth_user}
+    password: ${AUTH_DB_PASSWORD:change_me_auth_db_pw}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: auth
+  flyway:
+    enabled: true
+    schemas: auth
+    default-schema: auth
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    consumer:
+      group-id: auth-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+novabank:
+  auth:
+    issuer: ${JWT_ISSUER:https://auth.novabank.local}
+    access-token-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+    refresh-token-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+    cookie-secure: ${COOKIE_SECURE:false}
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
+    frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
+    from-email: ${MAIL_FROM:no-reply@novabank.local}
+    mail-enabled: ${MAIL_ENABLED:true}
+    max-failed-attempts: 5
+    lockout-minutes: 15
+    rate-limit-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:60}
+    rsa-private-key-pem: ${JWT_RSA_PRIVATE_KEY_PEM:}
+    rsa-public-key-pem: ${JWT_RSA_PUBLIC_KEY_PEM:}
+    admin-email: ${ADMIN_EMAIL:admin@novabank.local}
+    admin-password: ${ADMIN_PASSWORD:Admin@12345!}
+    internal-api-key: ${INTERNAL_API_KEY:change_me_internal_service_key}
+    encryption-key: ${APP_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    hmac-key: ${APP_HMAC_KEY:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,3 @@
+novabank:
+  security:
+    enabled: false
