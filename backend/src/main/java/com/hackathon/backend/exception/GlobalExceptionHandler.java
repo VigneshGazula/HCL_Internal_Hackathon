@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
         ErrorResponse body = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                "Invalid email or password",
+                "Invalid user ID or password",
                 request.getRequestURI(),
                 Instant.now(),
                 null
