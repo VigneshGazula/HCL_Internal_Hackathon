@@ -149,7 +149,7 @@ export function DashboardPage() {
             </h2>
 
             {card ? (
-              <div className="mt-3 grid items-start gap-6 rounded-xl border border-white/12 bg-[#0B1422] p-6 sm:grid-cols-2">
+              <div className="bz-glass mt-3 grid items-start gap-6 rounded-2xl p-6 sm:grid-cols-2">
                 <CreditCardVisual
                   variant={
                     card.cardType === 'PLATINUM'
@@ -274,7 +274,7 @@ export function DashboardPage() {
             <h2 className="text-[11px] font-bold tracking-[0.18em] text-white/50 uppercase">
               Credit Rating
             </h2>
-            <div className="mt-3 rounded-xl border border-white/12 bg-[#0B1422] p-6">
+            <div className="bz-glass mt-3 rounded-2xl p-6">
               <div className="flex items-baseline justify-between">
                 <p className="tabular-nums text-[46px] leading-none font-extrabold tracking-[-0.04em] text-white">
                   {application ? score : '—'}

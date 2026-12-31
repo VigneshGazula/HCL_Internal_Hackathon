@@ -229,17 +229,17 @@ export function PinnedCardReveal() {
             Transparent score evaluation, instant virtual issuance, and audited
             first-time PIN setup — all inside one digital flow.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-md bg-[#E8631A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C95212]"
+              className="bz-btn-material inline-flex items-center gap-2 rounded-lg px-7 py-3.5 text-sm text-white"
             >
               Apply for a card
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/login"
-              className="text-sm font-semibold text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-[#E8631A]"
+              className="bz-btn-secondary inline-flex items-center rounded-lg px-6 py-3.5 text-sm"
             >
               Preview UI demo
             </Link>

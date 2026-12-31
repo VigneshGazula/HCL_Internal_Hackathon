@@ -48,12 +48,13 @@ export function Footer() {
           </button>
         </div>
 
-        {/* Oversized editorial display wordmark (like reference footer) */}
+        {/* Oversized flagship Sora wordmark */}
         <div className="my-10 overflow-hidden select-none sm:my-14">
-          <p className="text-[clamp(2.8rem,12.5vw,9.6rem)] leading-[0.84] font-extrabold tracking-[-0.055em] text-white uppercase">
+          <p className="font-wordmark text-[clamp(1.2rem,2.4vw,1.9rem)] leading-none font-semibold tracking-[0.38em] text-white/70 uppercase">
             BANK
-            <br />
-            <span className="text-[#E8631A]">ZENITH</span>
+          </p>
+          <p className="font-wordmark mt-1 text-[clamp(3.2rem,13.5vw,10.5rem)] leading-[0.86] font-extrabold tracking-[-0.04em] text-white uppercase">
+            ZENITH<span className="text-[#E8631A]">.</span>
           </p>
         </div>
 

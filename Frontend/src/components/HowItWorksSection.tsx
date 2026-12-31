@@ -8,6 +8,7 @@ import {
   WORKFLOW_STEPS,
 } from '../data/landingData.ts'
 import { useScrollReveal } from '../hooks/useScrollReveal.ts'
+import { AnimatedNumber } from './AnimatedNumber.tsx'
 
 type SalaryBand = 'low' | 'mid' | 'high'
 
@@ -198,7 +199,7 @@ export function HowItWorksSection() {
 
             {activeStep.id === 'evaluate' && (
               <div className="space-y-6">
-                <div className="rounded-xl border border-white/15 bg-white/[0.04] p-5 backdrop-blur-xs sm:p-6">
+                <div className="bz-glass rounded-2xl p-5 sm:p-6">
                   <p className="text-xs font-bold tracking-[0.12em] text-white/75 uppercase">
                     Interactive Score Estimator
                   </p>
@@ -279,7 +280,7 @@ export function HowItWorksSection() {
                       </p>
                     </div>
                     <p className="tabular-nums text-4xl font-extrabold text-[#E8631A]">
-                      {simulatedResult.score}
+                      <AnimatedNumber value={simulatedResult.score} durationMs={480} />
                     </p>
                   </div>
                 </div>

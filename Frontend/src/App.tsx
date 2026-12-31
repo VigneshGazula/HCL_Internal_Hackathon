@@ -17,7 +17,8 @@ export default function App() {
     <ToastProvider>
       <AuthProvider>
         <BankingProvider>
-          <BrowserRouter>
+          <div className="bz-grain">
+            <BrowserRouter>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
@@ -58,6 +59,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
+          </div>
         </BankingProvider>
       </AuthProvider>
     </ToastProvider>

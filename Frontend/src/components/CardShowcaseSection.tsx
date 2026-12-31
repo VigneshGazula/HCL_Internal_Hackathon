@@ -1,13 +1,28 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, RotateCw, X } from 'lucide-react'
 import { CREDIT_CARD_TIERS, type CreditCardTier } from '../data/landingData.ts'
 import { useScrollReveal } from '../hooks/useScrollReveal.ts'
 import { CreditCardVisual } from './CreditCardVisual.tsx'
 
 export function CardShowcaseSection() {
   const [selectedCard, setSelectedCard] = useState<CreditCardTier | null>(null)
+  const [isFlipped, setIsFlipped] = useState(false)
   const { ref, isVisible } = useScrollReveal<HTMLElement>()
+
+  useEffect(() => {
+    if (!selectedCard) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedCard(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedCard])
+
+  const openCard = (card: CreditCardTier) => {
+    setIsFlipped(false)
+    setSelectedCard(card)
+  }
 
   return (
     <section
@@ -90,7 +105,7 @@ export function CardShowcaseSection() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedCard(card)}
+                  onClick={() => openCard(card)}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#E8631A]"
                 >
                   Details
@@ -112,7 +127,7 @@ export function CardShowcaseSection() {
           onClick={() => setSelectedCard(null)}
         >
           <div
-            className="animate-panel-in relative w-full max-w-md rounded-xl border border-white/15 bg-[#0F1B2D] p-6 text-white shadow-2xl sm:p-7"
+            className="bz-glass animate-panel-in relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl p-5 text-white sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -139,10 +154,19 @@ export function CardShowcaseSection() {
                 cardholderLabel={selectedCard.cardholderPlaceholder}
                 tierLabel={selectedCard.networkLabel}
                 compact
+                flipped={isFlipped}
               />
+              <button
+                type="button"
+                onClick={() => setIsFlipped((prev) => !prev)}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition-colors hover:border-[#E8631A] hover:text-white"
+              >
+                <RotateCw className="h-3.5 w-3.5 text-[#E8631A]" />
+                {isFlipped ? 'Show front' : 'Flip to inspect back'}
+              </button>
             </div>
 
-            <ul className="mt-5 divide-y divide-white/10">
+            <ul className="mt-4 divide-y divide-white/10">
               {selectedCard.highlights.map((item) => (
                 <li
                   key={item}
@@ -161,14 +185,14 @@ export function CardShowcaseSection() {
               <Link
                 to="/signup"
                 onClick={() => setSelectedCard(null)}
-                className="flex-1 rounded-md bg-[#E8631A] py-2.5 text-center text-sm font-semibold text-white hover:bg-[#C95212]"
+                className="bz-btn-material flex-1 rounded-lg py-2.5 text-center text-sm font-semibold text-white"
               >
                 Start application
               </Link>
               <button
                 type="button"
                 onClick={() => setSelectedCard(null)}
-                className="rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+                className="rounded-lg border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
               >
                 Close
               </button>

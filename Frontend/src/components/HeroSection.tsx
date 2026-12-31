@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { CREDIT_CARD_TIERS } from '../data/landingData.ts'
+import { AnimatedNumber } from './AnimatedNumber.tsx'
 import { CreditCardVisual } from './CreditCardVisual.tsx'
 
 const TICKER_ITEMS = [
@@ -15,8 +16,8 @@ const TICKER_ITEMS = [
 
 export function HeroSection() {
   const [scrollY, setScrollY] = useState(0)
+  const [mouse, setMouse] = useState({ x: 0, y: 0 })
 
-  /* Immediate subtle scroll-scrubbed parallax right on the Hero */
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let raf = 0
@@ -33,24 +34,38 @@ export function HeroSection() {
     }
   }, [])
 
+  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+    setMouse({ x: nx, y: ny })
+  }
+
+  const handleMouseLeave = () => setMouse({ x: 0, y: 0 })
+
   const drift = scrollY * 0.22
 
   return (
     <section
       id="home"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className="relative overflow-hidden border-b border-white/10 bg-[#0F1B2D] text-white"
     >
-      {/* Prominent immediate ambient glows */}
+      {/* Multi-plane parallax ambient glows */}
       <div
-        className="animate-glow-pulse pointer-events-none absolute top-[6%] left-[20%] h-[500px] w-[720px] rounded-full blur-[110px]"
+        className="animate-glow-pulse pointer-events-none absolute top-[6%] left-[20%] h-[520px] w-[740px] rounded-full blur-[110px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(232,99,26,0.48) 0%, rgba(15,27,45,0) 68%)',
+            'radial-gradient(circle, rgba(232,99,26,0.5) 0%, rgba(15,27,45,0) 68%)',
+          transform: `translate(${mouse.x * -24}px, ${mouse.y * -18}px)`,
+          transition: 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         aria-hidden="true"
       />
       <div
-        className="animate-glow-roam pointer-events-none absolute right-[-6%] bottom-[12%] h-[380px] w-[500px] rounded-full blur-[110px]"
+        className="animate-glow-roam pointer-events-none absolute right-[-6%] bottom-[12%] h-[380px] w-[520px] rounded-full blur-[110px]"
         style={{
           background:
             'radial-gradient(circle, rgba(247,247,245,0.16) 0%, rgba(15,27,45,0) 70%)',
@@ -58,7 +73,6 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
-      {/* Minimalist floating crosshair registration markers */}
       <span
         className="animate-micro-bob pointer-events-none absolute bottom-36 left-8 hidden text-sm font-light text-white/40 lg:block"
         aria-hidden="true"
@@ -74,7 +88,6 @@ export function HeroSection() {
       </span>
 
       <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-7xl flex-col justify-between px-4 pt-5 pb-5 sm:px-6 sm:pt-7 lg:px-8">
-        {/* Top micro-meta row */}
         <div className="animate-fade-up flex flex-wrap items-start justify-between gap-4">
           <p className="text-[11px] font-semibold tracking-[0.2em] text-white/55 uppercase">
             00 — Digital Credit Platform
@@ -85,77 +98,100 @@ export function HeroSection() {
           </p>
         </div>
 
-        {/* Centerpiece: Giant opposing display words + floating card + live orbiting tier shards */}
+        {/* Multi-plane parallax centerpiece */}
         <div className="relative my-3 flex flex-col items-center justify-center sm:my-4">
-          {/* Orbiting Hero Satellites (immediate first-view motion + scroll parting!) */}
+          {/* Frosted glass tactile satellites */}
           <div
-            className="pointer-events-none absolute top-[18%] left-[4%] z-20 hidden transition-transform duration-150 lg:block xl:left-[8%]"
-            style={{ transform: `translate(${-drift * 0.9}px, ${-drift * 0.4}px)` }}
+            className="pointer-events-none absolute top-[18%] left-[4%] z-20 hidden lg:block xl:left-[8%]"
+            style={{
+              transform: `translate(${-drift * 0.9 + mouse.x * -18}px, ${-drift * 0.4 + mouse.y * -14}px)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
             aria-hidden="true"
           >
-            <div className="animate-orbit-a rounded-lg border border-white/20 bg-[#0B1422]/90 px-3.5 py-2 shadow-2xl backdrop-blur-sm">
-              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-white/50 uppercase">
-                Platinum
-              </p>
-              <p className="tabular-nums text-sm font-extrabold text-white">
-                40,000 USD
+            <div className="animate-orbit-a bz-glass rounded-xl px-4 py-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
+                <p className="text-[9.5px] font-semibold tracking-[0.14em] text-white/55 uppercase">
+                  Platinum
+                </p>
+              </div>
+              <p className="tabular-nums mt-0.5 text-sm font-extrabold text-white">
+                <AnimatedNumber value={40000} /> USD
               </p>
             </div>
           </div>
 
           <div
-            className="pointer-events-none absolute top-[14%] right-[4%] z-20 hidden transition-transform duration-150 lg:block xl:right-[8%]"
-            style={{ transform: `translate(${drift * 0.9}px, ${-drift * 0.35}px)` }}
+            className="pointer-events-none absolute top-[14%] right-[4%] z-20 hidden lg:block xl:right-[8%]"
+            style={{
+              transform: `translate(${drift * 0.9 + mouse.x * 22}px, ${-drift * 0.35 + mouse.y * -16}px)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
             aria-hidden="true"
           >
-            <div className="animate-orbit-b rounded-lg border border-[#E8631A]/45 bg-[#0B1422]/90 px-3.5 py-2 shadow-2xl backdrop-blur-sm">
-              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-[#E8631A] uppercase">
-                Top Score
-              </p>
-              <p className="tabular-nums text-sm font-extrabold text-white">
-                500
+            <div className="animate-orbit-b bz-glass rounded-xl border-[#E8631A]/45 px-4 py-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E8631A]" />
+                <p className="text-[9.5px] font-semibold tracking-[0.14em] text-[#E8631A] uppercase">
+                  Top Score
+                </p>
+              </div>
+              <p className="tabular-nums mt-0.5 text-sm font-extrabold text-white">
+                <AnimatedNumber value={500} durationMs={900} />
               </p>
             </div>
           </div>
 
           <div
-            className="pointer-events-none absolute bottom-[22%] left-[7%] z-20 hidden transition-transform duration-150 lg:block xl:left-[12%]"
-            style={{ transform: `translate(${-drift * 0.7}px, ${drift * 0.35}px)` }}
+            className="pointer-events-none absolute bottom-[22%] left-[7%] z-20 hidden lg:block xl:left-[12%]"
+            style={{
+              transform: `translate(${-drift * 0.7 + mouse.x * -14}px, ${drift * 0.35 + mouse.y * 12}px)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
             aria-hidden="true"
           >
-            <div className="animate-orbit-c rounded-lg border border-[#E5E7EB]/70 bg-[#F7F7F5]/95 px-3.5 py-2 text-[#0F1B2D] shadow-2xl">
+            <div className="animate-orbit-c rounded-xl border border-white/60 bg-gradient-to-br from-[#FFFFFF] to-[#E9EAE6] px-4 py-2.5 text-[#0F1B2D] shadow-[0_18px_36px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.9)]">
               <p className="text-[9.5px] font-bold tracking-[0.14em] text-[#525F72] uppercase">
                 Gold Tier
               </p>
-              <p className="tabular-nums text-sm font-extrabold">20,000 USD</p>
+              <p className="tabular-nums mt-0.5 text-sm font-extrabold">
+                <AnimatedNumber value={20000} /> USD
+              </p>
             </div>
           </div>
 
           <div
-            className="pointer-events-none absolute right-[7%] bottom-[20%] z-20 hidden transition-transform duration-150 lg:block xl:right-[12%]"
-            style={{ transform: `translate(${drift * 0.75}px, ${drift * 0.3}px)` }}
+            className="pointer-events-none absolute right-[7%] bottom-[20%] z-20 hidden lg:block xl:right-[12%]"
+            style={{
+              transform: `translate(${drift * 0.75 + mouse.x * 16}px, ${drift * 0.3 + mouse.y * 12}px)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
             aria-hidden="true"
           >
-            <div className="animate-orbit-a rounded-lg border border-white/20 bg-[#0B1422]/90 px-3.5 py-2 shadow-2xl backdrop-blur-sm">
-              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-white/50 uppercase">
+            <div className="animate-orbit-a bz-glass rounded-xl px-4 py-2.5">
+              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-white/55 uppercase">
                 Flow 4
               </p>
-              <p className="text-sm font-extrabold text-[#E8631A]">
+              <p className="mt-0.5 text-sm font-extrabold text-[#E8631A]">
                 PIN Verified
               </p>
             </div>
           </div>
 
-          {/* Top headline word (slides in from right) */}
+          {/* Giant opposing display word */}
           <h1
             className="animate-converge-right relative z-10 w-full text-center text-[clamp(2.8rem,9.2vw,7rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white uppercase select-none"
-            style={{ transform: `translateX(${drift * 0.45}px)` }}
+            style={{
+              transform: `translate(${drift * 0.45 + mouse.x * 8}px, ${mouse.y * 5}px)`,
+              transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
           >
             CREDIT
           </h1>
 
-          {/* Levitating Bank Zenith card with one-time metallic sheen sweep + 3D tilt */}
-          <div className="animate-levitate relative z-20 -my-1 w-[262px] sm:-my-2 sm:w-[320px] lg:-my-3 lg:w-[348px]">
+          {/* Hero Metallic Card with sheen sweep + live 3D tilt */}
+          <div className="animate-levitate relative z-20 -my-1 w-[262px] sm:-my-2 sm:w-[320px] lg:-my-3 lg:w-[350px]">
             <div className="bz-sheen-once relative overflow-hidden rounded-2xl">
               <CreditCardVisual
                 variant="hero"
@@ -168,31 +204,33 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Bottom headline word (slides in from left) */}
           <p
             className="animate-converge-left relative z-30 w-full text-center text-[clamp(2.8rem,9.2vw,7rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white/95 uppercase select-none"
-            style={{ transform: `translateX(${-drift * 0.45}px)` }}
+            style={{
+              transform: `translate(${-drift * 0.45 + mouse.x * -8}px, ${mouse.y * -4}px)`,
+              transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
             aria-hidden="true"
           >
             RE<span className="text-[#E8631A]">IMAGINED</span>
           </p>
         </div>
 
-        {/* Bottom row: Clear CTAs + hairline tier ledger */}
+        {/* Bottom CTAs + tactile animated tier ledger */}
         <div className="animate-fade-up-delay-2 border-t border-white/15 pt-4">
           <div className="grid items-end gap-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="flex flex-wrap items-center gap-5">
+              <div className="flex flex-wrap items-center gap-3.5">
                 <Link
                   to="/signup"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#E8631A] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C95212]"
+                  className="bz-btn-material inline-flex items-center gap-2 rounded-lg px-7 py-3 text-sm text-white"
                 >
                   Apply for a card
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
                   href="#credit-cards"
-                  className="text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-[#E8631A]"
+                  className="bz-btn-secondary inline-flex items-center rounded-lg px-6 py-3 text-sm"
                 >
                   Compare tiers
                 </a>
@@ -205,11 +243,7 @@ export function HeroSection() {
                   key={card.id}
                   href="#credit-cards"
                   className={`group flex items-baseline justify-between py-2 sm:py-0 ${
-                    idx === 0
-                      ? 'sm:pr-6'
-                      : idx === 1
-                        ? 'sm:px-6'
-                        : 'sm:pl-6'
+                    idx === 0 ? 'sm:pr-6' : idx === 1 ? 'sm:px-6' : 'sm:pl-6'
                   }`}
                 >
                   <div>
@@ -221,7 +255,7 @@ export function HeroSection() {
                     </p>
                   </div>
                   <span className="tabular-nums text-[11px] font-semibold text-[#E8631A]">
-                    {card.scoreCategory}
+                    <AnimatedNumber value={card.scoreCategory} durationMs={850} />
                   </span>
                 </a>
               ))}
@@ -230,14 +264,17 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Continuous kinetic marquee strip visible right inside the initial fold */}
+      {/* Kinetic marquee strip */}
       <div
         className="bz-marquee relative overflow-hidden border-t border-white/10 bg-[#0B1422] py-2.5"
         aria-hidden="true"
       >
         <div className="bz-marquee-track items-center gap-10 pr-10 text-[11px] font-semibold tracking-[0.18em] text-white/65 uppercase">
           {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-            <span key={`${item}-${idx}`} className="inline-flex shrink-0 items-center gap-10">
+            <span
+              key={`${item}-${idx}`}
+              className="inline-flex shrink-0 items-center gap-10"
+            >
               <span>{item}</span>
               <span className="text-[#E8631A]">+</span>
             </span>

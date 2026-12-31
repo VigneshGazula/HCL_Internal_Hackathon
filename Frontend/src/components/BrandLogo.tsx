@@ -10,11 +10,11 @@ export function BrandLogo({
   size = 'md',
 }: BrandLogoProps) {
   const isDark = variant === 'dark'
-  const markSize = size === 'sm' ? 30 : 34
+  const markSize = size === 'sm' ? 32 : 38
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      {/* Architectural Zenith Horizon Mark */}
+    <div className="inline-flex items-center gap-3 select-none">
+      {/* Crisp Zenith Horizon Crest */}
       <svg
         width={markSize}
         height={markSize}
@@ -27,43 +27,41 @@ export function BrandLogo({
         <rect
           width="40"
           height="40"
-          rx="8"
-          fill={isDark ? 'rgba(255,255,255,0.1)' : '#17243A'}
-          stroke={isDark ? 'rgba(255,255,255,0.18)' : 'none'}
+          rx="9"
+          fill={isDark ? '#172842' : '#0F1B2D'}
+          stroke={isDark ? 'rgba(255,255,255,0.28)' : 'none'}
+          strokeWidth="1.2"
         />
-        {/* Symmetrical rising peak */}
         <path
           d="M8.5 27L20 11.5L31.5 27H26.4L20 18L13.6 27H8.5Z"
           fill="#FFFFFF"
         />
-        {/* Orange zenith keystone */}
-        <path d="M20 7.2L22.9 11.2H17.1L20 7.2Z" fill="#F36F21" />
-        {/* Horizon stability bar */}
-        <rect x="8.5" y="30" width="23" height="2.4" rx="1.2" fill="#F36F21" />
+        <path d="M20 7.2L22.9 11.2H17.1L20 7.2Z" fill="#E8631A" />
+        <rect x="8.5" y="30" width="23" height="2.4" rx="1.2" fill="#E8631A" />
       </svg>
 
-      {/* Balanced BANK ZENITH wordmark (ZENITH primary) */}
+      {/* Flagship Sora geometric banking wordmark */}
       <div className="flex flex-col leading-none">
-        <div className="flex items-baseline gap-1.5">
+        <div className="font-wordmark flex items-baseline gap-1.5">
           <span
-            className={`text-[10px] font-semibold tracking-[0.22em] uppercase ${
-              isDark ? 'text-slate-300' : 'text-[#526074]'
+            className={`text-[10px] font-semibold tracking-[0.26em] uppercase ${
+              isDark ? 'text-white/75' : 'text-[#525F72]'
             }`}
           >
             BANK
           </span>
           <span
-            className={`font-extrabold tracking-[0.07em] uppercase ${
-              size === 'sm' ? 'text-[16px]' : 'text-[18px]'
-            } ${isDark ? 'text-white' : 'text-[#17243A]'}`}
+            className={`font-extrabold tracking-[0.04em] uppercase ${
+              size === 'sm' ? 'text-[17px]' : 'text-[20px]'
+            } ${isDark ? 'text-white' : 'text-[#0F1B2D]'}`}
           >
-            ZENITH
+            ZENITH<span className="text-[#E8631A]">.</span>
           </span>
         </div>
         {showTagline && (
           <span
-            className={`mt-1 text-[10px] font-medium tracking-[0.04em] ${
-              isDark ? 'text-slate-400' : 'text-[#526074]'
+            className={`mt-1.5 text-[10px] font-medium tracking-[0.06em] ${
+              isDark ? 'text-white/55' : 'text-[#525F72]'
             }`}
           >
             Banking Beyond Boundaries.
