@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUp, X } from 'lucide-react'
 import { NAV_LINKS } from '../data/landingData.ts'
+import { ZenithMark } from './BrandLogo.tsx'
 
 type LegalDoc = 'privacy' | 'terms' | null
 
@@ -48,14 +49,22 @@ export function Footer() {
           </button>
         </div>
 
-        {/* Oversized flagship Sora wordmark */}
-        <div className="my-10 overflow-hidden select-none sm:my-14">
-          <p className="font-wordmark text-[clamp(1.2rem,2.4vw,1.9rem)] leading-none font-semibold tracking-[0.38em] text-white/70 uppercase">
-            BANK
-          </p>
-          <p className="font-wordmark mt-1 text-[clamp(3.2rem,13.5vw,10.5rem)] leading-[0.86] font-extrabold tracking-[-0.04em] text-white uppercase">
-            ZENITH<span className="text-[#E8631A]">.</span>
-          </p>
+        {/* Oversized flagship Sora wordmark with Zenith emblem */}
+        <div className="my-10 flex items-center gap-4 overflow-hidden select-none sm:my-14 sm:gap-8">
+          <ZenithMark
+            color="#FFFFFF"
+            height={112}
+            className="h-14 w-auto shrink-0 sm:h-24 lg:h-32"
+          />
+          <div className="h-12 w-px shrink-0 bg-white/25 sm:h-20 lg:h-28" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-wordmark text-[clamp(0.9rem,2.2vw,1.9rem)] leading-none font-bold tracking-[0.3em] text-white/85 uppercase">
+              BANK
+            </p>
+            <p className="font-wordmark mt-1 text-[clamp(2.5rem,10vw,8.2rem)] leading-[0.86] font-extrabold tracking-[0.03em] text-white uppercase">
+              ZENITH
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 text-[11px] text-white/50 sm:flex-row sm:items-center">

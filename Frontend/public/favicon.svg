@@ -1,9 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="8" fill="#17243A"/>
-  <!-- Symmetrical rising zenith horizon -->
-  <path d="M8 27L20 11L32 27H26.8L20 17.8L13.2 27H8Z" fill="#FFFFFF"/>
-  <!-- Precision apex keystone -->
-  <path d="M20 7.5L23 11.5H17L20 7.5Z" fill="#F36F21"/>
-  <!-- Stable baseline horizon -->
-  <rect x="8" y="30" width="24" height="2.4" rx="1.2" fill="#F36F21"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102 102" fill="none">
+  <rect width="102" height="102" rx="20" fill="#0F1B2D"/>
+  <defs>
+    <linearGradient id="swoosh" x1="12" y1="84" x2="90" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8631A"/>
+      <stop offset="55%" stop-color="#F5873B"/>
+      <stop offset="100%" stop-color="#E8631A"/>
+    </linearGradient>
+    <mask id="zcut">
+      <rect width="102" height="102" fill="white"/>
+      <path d="M10 84 C 24 60, 48 44, 92 37 C 57 49, 32 64, 10 84 Z" fill="black" stroke="black" stroke-width="5.5" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(0 7)">
+    <path d="M24 27 H78 L48 57 H81 L74 70 H14 L44 40 H17 L24 27 Z" fill="#FFFFFF" mask="url(#zcut)"/>
+    <path d="M10 84 C 24 60, 48 44, 92 37 C 57 49, 32 64, 10 84 Z" fill="url(#swoosh)"/>
+    <path d="M79 8 C80.3 15.2 81.3 16.9 88.5 18.8 C81.3 20.7 80.3 22.4 79 29.5 C77.7 22.4 76.7 20.7 69.5 18.8 C76.7 16.9 77.7 15.2 79 8 Z" fill="#F5873B"/>
+  </g>
 </svg>

@@ -1,7 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { CREDIT_CARD_TIERS } from '../data/landingData.ts'
 import { AnimatedNumber } from './AnimatedNumber.tsx'
 import { CreditCardVisual } from './CreditCardVisual.tsx'
 
@@ -87,19 +86,18 @@ export function HeroSection() {
         +
       </span>
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-7xl flex-col justify-between px-4 pt-5 pb-5 sm:px-6 sm:pt-7 lg:px-8">
-        <div className="animate-fade-up flex flex-wrap items-start justify-between gap-4">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-white/55 uppercase">
+      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-7xl flex-col justify-between px-4 pt-4 pb-6 sm:px-6 sm:pt-5 lg:px-8">
+        <div className="animate-fade-up flex flex-wrap items-start justify-between gap-2">
+          <p className="text-[10.5px] font-semibold tracking-[0.2em] text-white/55 uppercase">
             00 — Digital Credit Platform
           </p>
-          <p className="max-w-xs text-[11px] leading-relaxed font-medium tracking-[0.06em] text-white/65 uppercase sm:text-right">
-            Apply online · Rate score · Issue card &amp; default PIN · Activate
-            digitally
+          <p className="max-w-xs text-[10.5px] leading-snug font-medium tracking-[0.06em] text-white/65 uppercase sm:text-right">
+            Apply online · Rate score · Issue card &amp; PIN · Activate
           </p>
         </div>
 
         {/* Multi-plane parallax centerpiece */}
-        <div className="relative my-3 flex flex-col items-center justify-center sm:my-4">
+        <div className="relative my-auto flex flex-col items-center justify-center py-4">
           {/* Frosted glass tactile satellites */}
           <div
             className="pointer-events-none absolute top-[18%] left-[4%] z-20 hidden lg:block xl:left-[8%]"
@@ -181,7 +179,7 @@ export function HeroSection() {
 
           {/* Giant opposing display word */}
           <h1
-            className="animate-converge-right relative z-10 w-full text-center text-[clamp(2.8rem,9.2vw,7rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white uppercase select-none"
+            className="animate-converge-right relative z-10 w-full text-center text-[clamp(2.5rem,7.2vw,5.4rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white uppercase select-none"
             style={{
               transform: `translate(${drift * 0.45 + mouse.x * 8}px, ${mouse.y * 5}px)`,
               transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -191,7 +189,7 @@ export function HeroSection() {
           </h1>
 
           {/* Hero Metallic Card with sheen sweep + live 3D tilt */}
-          <div className="animate-levitate relative z-20 -my-1 w-[262px] sm:-my-2 sm:w-[320px] lg:-my-3 lg:w-[350px]">
+          <div className="animate-levitate relative z-20 -my-1 w-[248px] sm:w-[292px] lg:w-[304px]">
             <div className="bz-sheen-once relative overflow-hidden rounded-2xl">
               <CreditCardVisual
                 variant="hero"
@@ -205,7 +203,7 @@ export function HeroSection() {
           </div>
 
           <p
-            className="animate-converge-left relative z-30 w-full text-center text-[clamp(2.8rem,9.2vw,7rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white/95 uppercase select-none"
+            className="animate-converge-left relative z-30 w-full text-center text-[clamp(2.5rem,7.2vw,5.4rem)] leading-[0.86] font-extrabold tracking-[-0.052em] text-white/95 uppercase select-none"
             style={{
               transform: `translate(${-drift * 0.45 + mouse.x * -8}px, ${mouse.y * -4}px)`,
               transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -214,52 +212,22 @@ export function HeroSection() {
           >
             RE<span className="text-[#E8631A]">IMAGINED</span>
           </p>
-        </div>
 
-        {/* Bottom CTAs + tactile animated tier ledger */}
-        <div className="animate-fade-up-delay-2 border-t border-white/15 pt-4">
-          <div className="grid items-end gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="flex flex-wrap items-center gap-3.5">
-                <Link
-                  to="/signup"
-                  className="bz-btn-material inline-flex items-center gap-2 rounded-lg px-7 py-3 text-sm text-white"
-                >
-                  Apply for a card
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <a
-                  href="#credit-cards"
-                  className="bz-btn-secondary inline-flex items-center rounded-lg px-6 py-3 text-sm"
-                >
-                  Compare tiers
-                </a>
-              </div>
-            </div>
-
-            <div className="grid divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
-              {CREDIT_CARD_TIERS.map((card, idx) => (
-                <a
-                  key={card.id}
-                  href="#credit-cards"
-                  className={`group flex items-baseline justify-between py-2 sm:py-0 ${
-                    idx === 0 ? 'sm:pr-6' : idx === 1 ? 'sm:px-6' : 'sm:pl-6'
-                  }`}
-                >
-                  <div>
-                    <p className="text-[11px] font-medium tracking-[0.12em] text-white/55 uppercase transition-colors group-hover:text-white">
-                      {card.name}
-                    </p>
-                    <p className="tabular-nums mt-0.5 text-base font-bold text-white">
-                      {card.creditLimit}
-                    </p>
-                  </div>
-                  <span className="tabular-nums text-[11px] font-semibold text-[#E8631A]">
-                    <AnimatedNumber value={card.scoreCategory} durationMs={850} />
-                  </span>
-                </a>
-              ))}
-            </div>
+          {/* Primary CTAs centered directly under the focal headline */}
+          <div className="animate-fade-up-delay-2 relative z-30 mt-6 flex flex-wrap items-center justify-center gap-3.5 sm:mt-7">
+            <Link
+              to="/signup"
+              className="bz-btn-material inline-flex min-h-[46px] items-center gap-2 rounded-lg px-7 py-2.5 text-sm text-white"
+            >
+              Apply for a card
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <a
+              href="#credit-cards"
+              className="bz-btn-secondary inline-flex min-h-[46px] items-center rounded-lg px-6 py-2.5 text-sm"
+            >
+              Compare tiers
+            </a>
           </div>
         </div>
       </div>
