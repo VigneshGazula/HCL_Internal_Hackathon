@@ -57,6 +57,13 @@ export interface IssuedCard {
   issuedAt: string
 }
 
+export interface AdditionalDocumentRecord {
+  docType: string
+  fileName: string
+  referenceNote: string
+  uploadedAt: string
+}
+
 export interface CreditApplicationRecord {
   referenceId: string
   submittedAt: string
@@ -66,6 +73,8 @@ export interface CreditApplicationRecord {
   existingScoreFound: boolean
   decision: ApplicationDecision
   card: IssuedCard | null
+  savedForLater?: boolean
+  additionalDocuments?: AdditionalDocumentRecord[]
 }
 
 export type AuditCategory = 'APPLICATION' | 'SCORE' | 'CARD' | 'PIN'
@@ -100,6 +109,11 @@ interface BankingContextValue {
     identityDocumentNumber: string
     newPin: string
   }) => { ok: true } | { ok: false; field?: string; message: string }
+  saveApplicationForLater: (referenceId: string) => void
+  submitAdditionalDocuments: (
+    referenceId: string,
+    doc: { docType: string; fileName: string; referenceNote: string },
+  ) => CreditApplicationRecord | null
   resetWorkflow: () => void
 }
 
@@ -405,6 +419,112 @@ export function BankingProvider({ children }: { children: ReactNode }) {
     [state.application, state.applications],
   )
 
+  const saveApplicationForLater = useCallback((referenceId: string) => {
+    const now = new Date().toISOString()
+    setState((prev) => {
+      const updateItem = (
+        item: CreditApplicationRecord,
+      ): CreditApplicationRecord =>
+        item.referenceId === referenceId
+          ? { ...item, savedForLater: true }
+          : item
+
+      return {
+        application: prev.application
+          ? updateItem(prev.application)
+          : null,
+        applications: prev.applications.map(updateItem),
+        auditLog: [
+          {
+            id: makeRef('AUD'),
+            timestamp: now,
+            category: 'APPLICATION',
+            event: 'Saved for Later Review',
+            detail: `Application ${referenceId} kept on later view for additional document upload.`,
+            status: 'INFO',
+          },
+          ...prev.auditLog,
+        ],
+      }
+    })
+  }, [])
+
+  const submitAdditionalDocuments = useCallback(
+    (
+      referenceId: string,
+      doc: { docType: string; fileName: string; referenceNote: string },
+    ): CreditApplicationRecord | null => {
+      const now = new Date().toISOString()
+      let updatedRecord: CreditApplicationRecord | null = null
+
+      setState((prev) => {
+        const updateItem = (
+          item: CreditApplicationRecord,
+        ): CreditApplicationRecord => {
+          if (item.referenceId !== referenceId) return item
+
+          const issuedCard: IssuedCard = item.card ?? {
+            cardNumber: generateCardNumber(),
+            cardType: 'VISA',
+            creditLimitUsd: 5000,
+            expiry: getExpiryDate(),
+            defaultPin: generateDefaultPin(),
+            pinChanged: false,
+            activePin: '',
+            status: 'PENDING_PIN',
+            issuedAt: now,
+          }
+
+          const nextDoc: AdditionalDocumentRecord = {
+            docType: doc.docType,
+            fileName: doc.fileName,
+            referenceNote: doc.referenceNote,
+            uploadedAt: now,
+          }
+
+          const nextItem: CreditApplicationRecord = {
+            ...item,
+            decision: 'APPROVED',
+            scoreReason: `${item.scoreReason} · Verified with ${doc.docType}`,
+            savedForLater: false,
+            additionalDocuments: [
+              ...(item.additionalDocuments ?? []),
+              nextDoc,
+            ],
+            card: issuedCard,
+          }
+
+          updatedRecord = nextItem
+          return nextItem
+        }
+
+        const nextApplications = prev.applications.map(updateItem)
+        const nextLatest = prev.application
+          ? updateItem(prev.application)
+          : null
+
+        return {
+          application: nextLatest,
+          applications: nextApplications,
+          auditLog: [
+            {
+              id: makeRef('AUD'),
+              timestamp: now,
+              category: 'APPLICATION',
+              event: 'Additional Documents Submitted & Approved',
+              detail: `Uploaded ${doc.docType} (${doc.fileName}) for ${referenceId}. Starter VISA card issued.`,
+              status: 'SUCCESS',
+            },
+            ...prev.auditLog,
+          ],
+        }
+      })
+
+      return updatedRecord
+    },
+    [],
+  )
+
   const resetWorkflow = useCallback(() => {
     setState({ application: null, applications: [], auditLog: [] })
   }, [])
@@ -417,6 +537,8 @@ export function BankingProvider({ children }: { children: ReactNode }) {
         auditLog: state.auditLog,
         submitApplication,
         changeFirstTimePin,
+        saveApplicationForLater,
+        submitAdditionalDocuments,
         resetWorkflow,
       }}
     >
