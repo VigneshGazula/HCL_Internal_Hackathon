@@ -184,7 +184,7 @@ async function request<T>(
       buildFallbackError(
         0,
         'Network Error',
-        `Unable to reach the server at ${BASE_URL}. You can use UI Demo Mode on the Login page to preview all flows.`,
+        `Unable to reach the server at ${BASE_URL}. Please ensure the backend is running.`,
         path,
       ),
     )

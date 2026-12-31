@@ -241,7 +241,7 @@ export function PinnedCardReveal() {
               to="/login"
               className="bz-btn-secondary inline-flex items-center rounded-lg px-6 py-3.5 text-sm"
             >
-              Preview UI demo
+              Sign in
             </Link>
           </div>
         </div>

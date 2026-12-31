@@ -26,7 +26,7 @@ const PORTAL_NAV = [
 export function PortalLayout({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, isDemoMode, logout } = useAuth()
+  const { user, logout } = useAuth()
   const { showToast } = useToast()
 
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -50,7 +50,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
   const handleLogout = async () => {
     setMobileOpen(false)
     await logout()
-    showToast(isDemoMode ? 'Exited demo mode.' : 'Logged out.', 'info')
+    showToast('Logged out.', 'info')
     navigate('/login', { replace: true })
   }
 
@@ -99,7 +99,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
                       : 'bg-white/30'
                 }`}
               />
-              {isDemoMode ? 'Demo preview' : apiUp ? 'API live' : 'API offline'}
+              {apiUp ? 'API live' : 'API offline'}
             </span>
 
             {user && (
@@ -114,7 +114,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
               className="hidden items-center gap-1.5 rounded-md border border-white/20 px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:border-[#E8631A] hover:text-[#E8631A] lg:inline-flex"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              {isDemoMode ? 'Exit' : 'Log out'}
+              Log out
             </button>
 
             <button
@@ -152,7 +152,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
                 className="flex w-full items-center gap-2.5 py-3 text-left text-sm font-medium text-white/65"
               >
                 <LogOut className="h-4 w-4" />
-                {isDemoMode ? 'Exit demo mode' : 'Log out'}
+                Log out
               </button>
             </nav>
           </div>

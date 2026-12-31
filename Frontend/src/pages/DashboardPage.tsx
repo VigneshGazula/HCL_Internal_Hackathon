@@ -17,7 +17,7 @@ import { useAuth } from '../context/AuthContext.tsx'
 import { useBanking } from '../context/BankingContext.tsx'
 
 export function DashboardPage() {
-  const { user, isDemoMode, refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
   const { application, auditLog, resetWorkflow } = useBanking()
   const { showToast } = useToast()
 
@@ -48,7 +48,7 @@ export function DashboardPage() {
     setRefreshingProfile(true)
     await refreshUser()
     setRefreshingProfile(false)
-    showToast(isDemoMode ? 'Demo profile active.' : 'Profile synced.', 'info')
+    showToast('Profile synced.', 'info')
   }
 
   return (
@@ -68,7 +68,7 @@ export function DashboardPage() {
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-[10.5px] font-semibold tracking-[0.2em] text-white/50 uppercase">
-                {isDemoMode ? 'Demo Preview · ' : ''}User ID {user.userId}
+                User ID {user.userId}
               </p>
               <h1 className="animate-converge-left mt-2 text-[clamp(2rem,4.6vw,3.2rem)] leading-[0.92] font-extrabold tracking-[-0.04em] text-white uppercase">
                 Hello, <span className="text-[#E8631A]">{user.firstName}.</span>
@@ -81,12 +81,12 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => {
                     resetWorkflow()
-                    showToast('Demo state cleared.', 'info')
+                    showToast('Local state cleared.', 'info')
                   }}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/60 hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset demo
+                  Clear state
                 </button>
               )}
               {!application ? (

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Sparkles } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { ApiError, authApi } from '../api/auth.ts'
 import { AuthLayout } from '../components/AuthLayout.tsx'
 import { useToast } from '../components/ToastContext.tsx'
@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.tsx'
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { setSession, enterDemoMode } = useAuth()
+  const { setSession } = useAuth()
   const { showToast } = useToast()
 
   const redirectTo =
@@ -158,28 +158,6 @@ export function LoginPage() {
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {submitting ? 'Signing in…' : 'Log in'}
-        </button>
-
-        <div className="relative flex items-center py-1">
-          <div className="flex-1 border-t border-white/15" />
-          <span className="mx-3 text-[10.5px] font-semibold tracking-[0.12em] text-white/45 uppercase">
-            or preview without backend
-          </span>
-          <div className="flex-1 border-t border-white/15" />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            enterDemoMode()
-            showToast('Entered UI Demo Mode.', 'info')
-            navigate(redirectTo, { replace: true })
-          }}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#E8631A] hover:bg-white/10"
-        >
-          <Sparkles className="h-4 w-4 text-[#E8631A]" />
-          Explore UI Demo Mode
-          <ArrowRight className="h-4 w-4" />
         </button>
 
         <p className="pt-2 text-center text-sm text-white/60">

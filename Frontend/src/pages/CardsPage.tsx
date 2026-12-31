@@ -121,7 +121,7 @@ function formatDate(iso: string | null): string {
 }
 
 export function CardsPage() {
-  const { user, isDemoMode } = useAuth()
+  const { user } = useAuth()
   const { applications, submitAdditionalDocuments } = useBanking()
   const { showToast } = useToast()
 
@@ -162,14 +162,6 @@ export function CardsPage() {
           }
         })
 
-      if (isDemoMode) {
-        setCards(localPortalCards)
-        setProducts(FALLBACK_PRODUCTS)
-        setLoading(false)
-        setRefreshing(false)
-        return
-      }
-
       try {
         const [myCards, catalog] = await Promise.all([
           cardsApi.getMyCards(),
@@ -200,7 +192,7 @@ export function CardsPage() {
         setRefreshing(false)
       }
     },
-    [applications, isDemoMode],
+    [applications],
   )
 
   useEffect(() => {

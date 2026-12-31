@@ -12,7 +12,6 @@ import {
   Loader2,
   MailCheck,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import { ApiError, authApi, type RegisterResponse } from '../api/auth.ts'
 import { AuthLayout } from '../components/AuthLayout.tsx'
@@ -51,7 +50,7 @@ const PASSWORD_CHECKS = [
 
 export function SignupPage() {
   const navigate = useNavigate()
-  const { setSession, enterDemoMode } = useAuth()
+  const { setSession } = useAuth()
   const { showToast } = useToast()
   const countdown = useCountdown()
 
@@ -357,19 +356,6 @@ export function SignupPage() {
           >
             Continue to Security
             <ArrowRight className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              enterDemoMode()
-              showToast('Entered UI Demo Mode.', 'info')
-              navigate('/dashboard')
-            }}
-            className="bz-btn-secondary inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg px-5 py-2 text-xs"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#E8631A]" />
-            Preview Full Portal Without Backend
           </button>
 
           <p className="pt-0.5 text-center text-xs text-white/65">
