@@ -115,13 +115,13 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="bz-nav-link text-[12.5px] font-semibold tracking-[0.04em] text-white/80 uppercase hover:text-white"
+                className="bz-btn-secondary rounded-lg px-4 py-2 text-[12.5px] tracking-[0.02em]"
               >
                 Log in
               </Link>
               <Link
                 to="/signup"
-                className="rounded-md bg-[#E8631A] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#C95212]"
+                className="bz-btn-material rounded-lg px-4.5 py-2 text-[12.5px] text-white"
               >
                 Open account
               </Link>

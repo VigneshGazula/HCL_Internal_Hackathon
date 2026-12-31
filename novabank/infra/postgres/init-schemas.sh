@@ -1,0 +1,47 @@
+#!/bin/sh
+set -eu
+
+psql -v ON_ERROR_STOP=1 \
+  --username "$POSTGRES_USER" \
+  --dbname "$POSTGRES_DB" <<-EOSQL
+    REVOKE ALL ON DATABASE "$POSTGRES_DB" FROM PUBLIC;
+    REVOKE ALL ON SCHEMA public FROM PUBLIC;
+
+    DO \$\$
+    BEGIN
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${APP_DB_USER}') THEN
+            CREATE ROLE ${APP_DB_USER} WITH LOGIN PASSWORD '${APP_DB_PASSWORD}';
+        END IF;
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${CREDIT_DB_USER}') THEN
+            CREATE ROLE ${CREDIT_DB_USER} WITH LOGIN PASSWORD '${CREDIT_DB_PASSWORD}';
+        END IF;
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${CARD_DB_USER}') THEN
+            CREATE ROLE ${CARD_DB_USER} WITH LOGIN PASSWORD '${CARD_DB_PASSWORD}';
+        END IF;
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${AUTH_DB_USER:-auth_user}') THEN
+            CREATE ROLE ${AUTH_DB_USER:-auth_user} WITH LOGIN PASSWORD '${AUTH_DB_PASSWORD:-change_me_auth_db_pw}';
+        END IF;
+    END
+    \$\$;
+
+    CREATE SCHEMA IF NOT EXISTS application AUTHORIZATION ${APP_DB_USER};
+    CREATE SCHEMA IF NOT EXISTS credit_rating AUTHORIZATION ${CREDIT_DB_USER};
+    CREATE SCHEMA IF NOT EXISTS card AUTHORIZATION ${CARD_DB_USER};
+    CREATE SCHEMA IF NOT EXISTS auth AUTHORIZATION ${AUTH_DB_USER:-auth_user};
+
+    GRANT CONNECT ON DATABASE "$POSTGRES_DB" TO ${APP_DB_USER}, ${CREDIT_DB_USER}, ${CARD_DB_USER}, ${AUTH_DB_USER:-auth_user};
+    GRANT USAGE, CREATE ON SCHEMA application TO ${APP_DB_USER};
+    GRANT USAGE, CREATE ON SCHEMA credit_rating TO ${CREDIT_DB_USER};
+    GRANT USAGE, CREATE ON SCHEMA card TO ${CARD_DB_USER};
+    GRANT USAGE, CREATE ON SCHEMA auth TO ${AUTH_DB_USER:-auth_user};
+
+    ALTER ROLE ${APP_DB_USER} SET search_path TO application;
+    ALTER ROLE ${CREDIT_DB_USER} SET search_path TO credit_rating;
+    ALTER ROLE ${CARD_DB_USER} SET search_path TO card;
+    ALTER ROLE ${AUTH_DB_USER:-auth_user} SET search_path TO auth;
+
+    REVOKE ALL ON SCHEMA application FROM ${CREDIT_DB_USER}, ${CARD_DB_USER}, ${AUTH_DB_USER:-auth_user};
+    REVOKE ALL ON SCHEMA credit_rating FROM ${APP_DB_USER}, ${CARD_DB_USER}, ${AUTH_DB_USER:-auth_user};
+    REVOKE ALL ON SCHEMA card FROM ${APP_DB_USER}, ${CREDIT_DB_USER}, ${AUTH_DB_USER:-auth_user};
+    REVOKE ALL ON SCHEMA auth FROM ${APP_DB_USER}, ${CREDIT_DB_USER}, ${CARD_DB_USER};
+EOSQL

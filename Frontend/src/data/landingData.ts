@@ -11,6 +11,9 @@ export interface CreditCardTier {
   displayLabel: string
   creditLimit: string
   scoreCategory: number
+  salaryCondition: string
+  existingCardsCondition: string
+  conditionNote: string
   description: string
   highlights: string[]
   maskedNumber: string
@@ -78,6 +81,10 @@ export const CREDIT_CARD_TIERS: CreditCardTier[] = [
     displayLabel: 'Zenith Platinum',
     creditLimit: '40,000 USD',
     scoreCategory: 500,
+    salaryCondition: 'Greater than 200,000 USD',
+    existingCardsCondition: '0–1 existing cards',
+    conditionNote:
+      'Applies when no existing score is found. Holding 2+ cards evaluates to Score 300 (Gold) first.',
     description: 'Assigned to approved applicants evaluated at score 500.',
     highlights: [
       'Credit limit: 40,000 USD (illustrative)',
@@ -95,6 +102,10 @@ export const CREDIT_CARD_TIERS: CreditCardTier[] = [
     displayLabel: 'Zenith Gold',
     creditLimit: '20,000 USD',
     scoreCategory: 300,
+    salaryCondition: 'Any salary band',
+    existingCardsCondition: '2 or more credit cards',
+    conditionNote:
+      'Applies when no existing score is found and the customer already holds 2 or more credit cards.',
     description: 'Assigned to approved applicants evaluated at score 300.',
     highlights: [
       'Credit limit: 20,000 USD (illustrative)',
@@ -112,6 +123,10 @@ export const CREDIT_CARD_TIERS: CreditCardTier[] = [
     displayLabel: 'Zenith Visa',
     creditLimit: '10,000 USD',
     scoreCategory: 150,
+    salaryCondition: '50,000 to 200,000 USD',
+    existingCardsCondition: '0–1 existing cards',
+    conditionNote:
+      'Applies when no existing score is found. Salaries below 50,000 USD evaluate to Score 50 (Additional documents required).',
     description: 'Assigned to approved applicants evaluated at score 150.',
     highlights: [
       'Credit limit: 10,000 USD (illustrative)',

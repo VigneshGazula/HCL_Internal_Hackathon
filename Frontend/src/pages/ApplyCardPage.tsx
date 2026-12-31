@@ -1,13 +1,15 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowRight,
+  BookmarkCheck,
   CheckCircle2,
   ChevronLeft,
   Copy,
   Eye,
   EyeOff,
+  FileUp,
   FileWarning,
   KeyRound,
   Loader2,
@@ -96,9 +98,16 @@ const SAMPLE_PROFILES: Array<{
 ]
 
 export function ApplyCardPage() {
+  const navigate = useNavigate()
   const { user } = useAuth()
-  const { submitApplication } = useBanking()
+  const { submitApplication, saveApplicationForLater, submitAdditionalDocuments } =
+    useBanking()
   const { showToast } = useToast()
+
+  const [extraDocType, setExtraDocType] = useState('Income Proof')
+  const [extraDocFile, setExtraDocFile] = useState('')
+  const [extraDocNote, setExtraDocNote] = useState('')
+  const [extraDocError, setExtraDocError] = useState<string | null>(null)
 
   const [step, setStep] = useState<WizardStep>(1)
   const [form, setForm] = useState<ApplicationSubmission>({
@@ -593,16 +602,29 @@ export function ApplyCardPage() {
         )}
 
         {step === 'decision' && result && (
-          <div className="animate-panel-in mt-6">
+          <div className="mt-6">
             {result.decision === 'APPROVED' && result.card ? (
-              <div className="rounded-2xl border border-white/15 bg-[#0B1422] p-6 sm:p-8">
-                <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="animate-approve-pop relative overflow-hidden rounded-2xl border border-[#34D399]/35 bg-[#0B1422] p-6 shadow-2xl sm:p-8">
+                <div
+                  className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full blur-[110px]"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(52,211,153,0.22) 0%, transparent 70%)',
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative grid items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-6">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-[#E8631A] uppercase">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Application Approved
-                    </span>
-                    <h2 className="mt-2 text-2xl font-extrabold text-white">
+                    <div className="inline-flex items-center gap-2.5">
+                      <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#0E7A4D]/25 text-[#34D399]">
+                        <span className="animate-approve-ring absolute inset-0 rounded-full border border-[#34D399]/60" />
+                        <CheckCircle2 className="h-4 w-4" />
+                      </span>
+                      <span className="text-xs font-bold tracking-[0.12em] text-[#34D399] uppercase">
+                        Application Approved
+                      </span>
+                    </div>
+                    <h2 className="mt-3 text-2xl font-extrabold text-white">
                       Zenith {result.card.cardType} Issued
                     </h2>
                     <p className="mt-2 text-sm text-white/65">
@@ -704,36 +726,183 @@ export function ApplyCardPage() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-[#E8631A]/40 bg-[#0B1422] p-8">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-[#E8631A] uppercase">
-                  <FileWarning className="h-4 w-4" />
-                  Additional Documents Required
-                </span>
-                <h2 className="mt-2 text-2xl font-extrabold text-white">
-                  Credit Score: {result.creditScore}
-                </h2>
-                <p className="mt-2 max-w-xl text-sm text-white/65">
-                  Because your evaluated score is <strong className="text-white">50</strong>{' '}
-                  ({result.scoreReason}), the decision is{' '}
-                  <strong className="text-white">
-                    Request Additional Documents
-                  </strong>{' '}
-                  (Limit: N/A).
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="rounded-md bg-[#E8631A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C95212]"
-                  >
-                    Try Another Applicant
-                  </button>
-                  <Link
-                    to="/dashboard"
-                    className="rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-                  >
-                    Dashboard
-                  </Link>
+              <div className="animate-reject-shake relative overflow-hidden rounded-2xl border border-[#E8631A]/45 bg-[#0B1422] p-6 shadow-2xl sm:p-8">
+                <div
+                  className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full blur-[110px]"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(232,99,26,0.22) 0%, transparent 70%)',
+                  }}
+                  aria-hidden="true"
+                />
+
+                <div className="relative">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#E8631A]/20 text-[#E8631A]">
+                      <span className="animate-approve-ring absolute inset-0 rounded-full border border-[#E8631A]/50" />
+                      <FileWarning className="h-4 w-4" />
+                    </span>
+                    <span className="text-xs font-bold tracking-[0.12em] text-[#FFB380] uppercase">
+                      Not Approved Yet · Additional Documents Required
+                    </span>
+                  </div>
+
+                  <h2 className="mt-3 text-2xl font-extrabold text-white">
+                    Credit Score: {result.creditScore}
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-white/65">
+                    Because your evaluated score is{' '}
+                    <strong className="text-white">{result.creditScore}</strong>{' '}
+                    ({result.scoreReason}), we need additional supporting
+                    documents before issuing a card. You can upload them now or
+                    keep this application on <strong className="text-white">Later View</strong>.
+                  </p>
+
+                  {/* Additional Document Submission Form */}
+                  <div className="mt-6 rounded-2xl border border-white/12 bg-white/[0.03] p-5">
+                    <h3 className="text-xs font-bold tracking-[0.12em] text-white uppercase">
+                      Submit Additional Supporting Document
+                    </h3>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="extra-doc-type"
+                          className="mb-1.5 block text-[11px] font-semibold text-white/65 uppercase"
+                        >
+                          Document Type
+                        </label>
+                        <select
+                          id="extra-doc-type"
+                          value={extraDocType}
+                          onChange={(e) => setExtraDocType(e.target.value)}
+                          className="w-full rounded-lg border border-white/15 bg-[#0F1B2D] px-3 py-2.5 text-sm text-white outline-none focus:border-[#E8631A]"
+                        >
+                          <option value="Income Proof">Income Proof / Payslip</option>
+                          <option value="Bank Statement">3-Month Bank Statement</option>
+                          <option value="Tax Return">Income Tax Return (ITR)</option>
+                          <option value="Employment Letter">Employer Verification Letter</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="extra-doc-file"
+                          className="mb-1.5 block text-[11px] font-semibold text-white/65 uppercase"
+                        >
+                          Upload File or Reference
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-xs font-semibold text-white hover:border-[#E8631A]">
+                            <FileUp className="h-3.5 w-3.5 text-[#E8631A]" />
+                            Choose File
+                            <input
+                              type="file"
+                              className="hidden"
+                              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                const file = e.target.files?.[0]
+                                if (file) {
+                                  setExtraDocFile(file.name)
+                                  setExtraDocError(null)
+                                }
+                              }}
+                            />
+                          </label>
+                          <input
+                            id="extra-doc-file"
+                            type="text"
+                            placeholder="e.g. payslip_dec.pdf"
+                            value={extraDocFile}
+                            onChange={(e) => {
+                              setExtraDocFile(e.target.value)
+                              setExtraDocError(null)
+                            }}
+                            className="w-full rounded-lg border border-white/15 bg-[#0F1B2D] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#E8631A]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3">
+                      <label
+                        htmlFor="extra-doc-note"
+                        className="mb-1.5 block text-[11px] font-semibold text-white/65 uppercase"
+                      >
+                        Additional Note (Optional)
+                      </label>
+                      <input
+                        id="extra-doc-note"
+                        type="text"
+                        placeholder="e.g. Updated salary slip with bonus"
+                        value={extraDocNote}
+                        onChange={(e) => setExtraDocNote(e.target.value)}
+                        className="w-full rounded-lg border border-white/15 bg-[#0F1B2D] px-3 py-2 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#E8631A]"
+                      />
+                    </div>
+
+                    {extraDocError && (
+                      <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#FCA5A5]">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        {extraDocError}
+                      </p>
+                    )}
+
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!extraDocFile.trim()) {
+                            setExtraDocError(
+                              'Please choose a file or enter a document reference.',
+                            )
+                            return
+                          }
+                          const updated = submitAdditionalDocuments(
+                            result.referenceId,
+                            {
+                              docType: extraDocType,
+                              fileName: extraDocFile.trim(),
+                              referenceNote: extraDocNote.trim(),
+                            },
+                          )
+                          if (updated) {
+                            setResult(updated)
+                            showToast(
+                              'Additional document verified! Card approved.',
+                              'success',
+                            )
+                          }
+                        }}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#E8631A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C95212]"
+                      >
+                        <FileUp className="h-4 w-4" />
+                        Submit Additional Documents
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          saveApplicationForLater(result.referenceId)
+                          showToast(
+                            'Application saved for later document upload.',
+                            'info',
+                          )
+                          navigate('/cards')
+                        }}
+                        className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#E8631A] hover:text-[#E8631A]"
+                      >
+                        <BookmarkCheck className="h-4 w-4" />
+                        Keep on Later View
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white"
+                      >
+                        Try Another Applicant
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

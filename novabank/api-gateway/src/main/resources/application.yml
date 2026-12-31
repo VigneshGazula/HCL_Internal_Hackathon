@@ -1,0 +1,78 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - X-Correlation-Id
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/profile/**,/api/v1/admin/auth/**,/.well-known/jwks.json
+        - id: application-service
+          uri: ${APPLICATION_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/applications/**,/api/v1/notifications/**,/api/v1/tickets/**,/api/v1/admin/applications/**,/api/v1/admin/tickets/**,/api/v1/admin/audit-logs/**,/api/v1/activity/**
+        - id: credit-rating-service
+          uri: ${CREDIT_RATING_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/credit-scores/**
+        - id: card-service
+          uri: ${CARD_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/cards/**,/api/v1/admin/cards/**,/api/v1/admin/limit-requests/**
+        - id: auth-service-docs
+          uri: ${AUTH_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/docs/auth/**
+          filters:
+            - RewritePath=/docs/auth/(?<segment>.*), /${segment}
+        - id: application-service-docs
+          uri: ${APPLICATION_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/docs/application/**
+          filters:
+            - RewritePath=/docs/application/(?<segment>.*), /${segment}
+        - id: credit-rating-service-docs
+          uri: ${CREDIT_RATING_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/docs/credit-rating/**
+          filters:
+            - RewritePath=/docs/credit-rating/(?<segment>.*), /${segment}
+        - id: card-service-docs
+          uri: ${CARD_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/docs/card/**
+          filters:
+            - RewritePath=/docs/card/(?<segment>.*), /${segment}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+novabank:
+  security:
+    jwks-uri: ${JWKS_URI:http://localhost:8084/.well-known/jwks.json}
+    enabled: ${GATEWAY_JWT_ENABLED:true}

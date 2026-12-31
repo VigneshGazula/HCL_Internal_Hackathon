@@ -149,7 +149,7 @@ export function DashboardPage() {
             </h2>
 
             {card ? (
-              <div className="mt-3 grid items-start gap-6 rounded-xl border border-white/12 bg-[#0B1422] p-6 sm:grid-cols-2">
+              <div className="bz-glass mt-3 grid items-start gap-6 rounded-2xl p-6 sm:grid-cols-2">
                 <CreditCardVisual
                   variant={
                     card.cardType === 'PLATINUM'
@@ -242,13 +242,20 @@ export function DashboardPage() {
             ) : application?.decision === 'ADDITIONAL_DOCS_REQUIRED' ? (
               <div className="mt-3 rounded-xl border border-[#E8631A]/40 bg-[#0B1422] p-6">
                 <p className="text-sm font-bold text-[#E8631A]">
-                  Additional documents required
+                  Saved for Later · Additional Documents Required
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/65">
-                  Evaluated to score <strong className="text-white">50</strong>{' '}
-                  (Limit: N/A). Workflows after requesting extra documents are
-                  out of scope.
+                  Application <strong className="text-white">{application.referenceId}</strong>{' '}
+                  evaluated to score <strong className="text-white">{application.creditScore}</strong>.
+                  Upload supporting documents to complete verification and issue your card.
                 </p>
+                <Link
+                  to="/cards"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#E8631A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C95212]"
+                >
+                  Upload Documents in Card Vault
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             ) : (
               <div className="mt-3 rounded-xl border border-white/12 bg-[#0B1422] p-7">
@@ -274,7 +281,7 @@ export function DashboardPage() {
             <h2 className="text-[11px] font-bold tracking-[0.18em] text-white/50 uppercase">
               Credit Rating
             </h2>
-            <div className="mt-3 rounded-xl border border-white/12 bg-[#0B1422] p-6">
+            <div className="bz-glass mt-3 rounded-2xl p-6">
               <div className="flex items-baseline justify-between">
                 <p className="tabular-nums text-[46px] leading-none font-extrabold tracking-[-0.04em] text-white">
                   {application ? score : '—'}

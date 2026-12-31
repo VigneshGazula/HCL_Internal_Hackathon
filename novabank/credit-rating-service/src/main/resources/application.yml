@@ -1,0 +1,58 @@
+server:
+  port: ${CREDIT_RATING_SERVICE_PORT:8082}
+
+spring:
+  application:
+    name: credit-rating-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:novabank}?currentSchema=credit_rating
+    username: ${CREDIT_DB_USER:credit_user}
+    password: ${CREDIT_DB_PASSWORD:change_me_credit_db_pw}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: credit_rating
+    open-in-view: false
+  flyway:
+    enabled: true
+    schemas: credit_rating
+    default-schema: credit_rating
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: credit-rating-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+app:
+  security:
+    hmac-key: ${APP_HMAC_KEY:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=}
+    internal-api-key: ${INTERNAL_API_KEY:change_me_internal_service_key}
+    jwks-uri: ${JWKS_URI:http://localhost:8084/.well-known/jwks.json}
+    jwt-enabled: ${JWT_ENABLED:true}
+  card-service:
+    base-url: ${CARD_SERVICE_BASE_URL:http://localhost:8083}
+  seed:
+    enabled: ${SEED_ENDPOINT_ENABLED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
