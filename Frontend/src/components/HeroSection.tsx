@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { AnimatedNumber } from './AnimatedNumber.tsx'
-import { CreditCardVisual } from './CreditCardVisual.tsx'
+import { Interactive360Card } from './Interactive360Card.tsx'
 
 const TICKER_ITEMS = [
   'PLATINUM · 40,000 USD',
@@ -188,18 +188,15 @@ export function HeroSection() {
             CREDIT
           </h1>
 
-          {/* Hero Metallic Card with sheen sweep + live 3D tilt */}
-          <div className="animate-levitate relative z-20 -my-1 w-[248px] sm:w-[292px] lg:w-[304px]">
-            <div className="bz-sheen-once relative overflow-hidden rounded-2xl">
-              <CreditCardVisual
-                variant="hero"
-                maskedNumber="4532  ••••  ••••  4829"
-                cardholderLabel="BANK ZENITH MEMBER"
-                tierLabel="ZENITH"
-                compact
-                interactive
-              />
-            </div>
+          {/* Hero 360° Interactive Metallic Card */}
+          <div className="relative z-40 my-1 w-[256px] sm:w-[298px] lg:w-[314px]">
+            <Interactive360Card
+              variant="hero"
+              maskedNumber="4532  ••••  ••••  4829"
+              cardholderLabel="BANK ZENITH MEMBER"
+              tierLabel="ZENITH"
+              compact
+            />
           </div>
 
           <p
@@ -214,7 +211,7 @@ export function HeroSection() {
           </p>
 
           {/* Primary CTAs centered directly under the focal headline */}
-          <div className="animate-fade-up-delay-2 relative z-30 mt-6 flex flex-wrap items-center justify-center gap-3.5 sm:mt-7">
+          <div className="animate-fade-up-delay-2 relative z-30 mt-4 flex flex-wrap items-center justify-center gap-3.5 sm:mt-5">
             <Link
               to="/signup"
               className="bz-btn-material inline-flex min-h-[46px] items-center gap-2 rounded-lg px-7 py-2.5 text-sm text-white"
